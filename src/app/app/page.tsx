@@ -15,11 +15,9 @@ function saudacao(agora: Date) {
   return hora < 12 ? "Bom dia" : hora < 18 ? "Boa tarde" : "Boa noite";
 }
 
-export default async function Home() {
+async function carregar() {
   const cursos = await meusCursos();
-  // Primeiro acesso: ainda sem curso.
-  if (cursos.length === 0) redirect("/app/escolher-curso");
-
+  if (cursos.length === 0) return null;
   const { db, userId, user } = await sessao();
   const [grades, proprias, materiais, resumos] = await Promise.all([
     Promise.all(cursos.map((c) => gradeDoCurso(c.id))),
@@ -27,6 +25,38 @@ export default async function Home() {
     db.from("materials").select("*", { count: "exact", head: true }).eq("user_id", userId),
     db.from("summaries").select("*", { count: "exact", head: true }).eq("user_id", userId),
   ]);
+  return { cursos, user, grades, proprias, materiais, resumos };
+}
+
+// Se o Supabase estiver fora (ex.: projeto pausado no plano grátis), o início ainda abre com o Treino,
+// que não depende do banco.
+function SemBanco() {
+  return (
+    <div className="space-y-8">
+      <h1 className="text-3xl sm:text-4xl">Bem-vindo de volta</h1>
+      <CartaoTreino />
+      <div className="card border-aviso/40 text-sm">
+        <p className="font-medium text-aviso">Matérias e materiais estão indisponíveis agora</p>
+        <p className="mt-1 text-texto-suave">
+          O site não conseguiu falar com o Supabase. No plano grátis, o projeto é pausado depois de alguns dias sem uso:
+          entre em supabase.com/dashboard e clique em &quot;Restore project&quot;. O Treino funciona normalmente enquanto isso.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export default async function Home() {
+  let dados: Awaited<ReturnType<typeof carregar>>;
+  try {
+    dados = await carregar();
+  } catch (e) {
+    console.error("Início sem banco:", e);
+    return <SemBanco />;
+  }
+  // Primeiro acesso: ainda sem curso.
+  if (!dados) redirect("/app/escolher-curso");
+  const { cursos, user, grades, proprias, materiais, resumos } = dados;
   // Primeiro nome, vindo do cadastro.
   const nome = String(user.user_metadata?.nome ?? "").split(" ")[0];
   const minhas = (proprias.data ?? []) as Pick<Subject, "id" | "name">[];
@@ -49,21 +79,7 @@ export default async function Home() {
         </h1>
       </section>
 
-      <Link
-        href="/app/treino"
-        className="card group flex flex-col gap-4 border-azul-principal/40 bg-azul-claro/60 transition hover:border-azul-principal sm:flex-row sm:items-center sm:justify-between sm:p-7"
-      >
-        <div className="flex items-start gap-4">
-          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-azul-principal text-sobre-azul">
-            <Icon name="questoes" className="size-6" />
-          </span>
-          <div>
-            <h2 className="text-xl">Treino de provas</h2>
-            <p className="mt-1 text-sm text-texto-suave">10 questões de A a E, correção na hora, &quot;Entenda que…&quot; e rodada de verificação.</p>
-          </div>
-        </div>
-        <span className="btn shrink-0 group-hover:brightness-110">Treinar agora →</span>
-      </Link>
+      <CartaoTreino />
 
       <section className="grid gap-5 sm:grid-cols-3">
         {stats.map((s) => (
@@ -113,5 +129,25 @@ export default async function Home() {
         </details>
       </section>
     </div>
+  );
+}
+
+function CartaoTreino() {
+  return (
+    <Link
+      href="/app/treino"
+      className="card group flex flex-col gap-4 border-azul-principal/40 bg-azul-claro/60 transition hover:border-azul-principal sm:flex-row sm:items-center sm:justify-between sm:p-7"
+    >
+      <div className="flex items-start gap-4">
+        <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-azul-principal text-sobre-azul">
+          <Icon name="questoes" className="size-6" />
+        </span>
+        <div>
+          <h2 className="text-xl">Treino de provas</h2>
+          <p className="mt-1 text-sm text-texto-suave">10 questões de A a E, correção na hora, &quot;Entenda que…&quot; e rodada de verificação.</p>
+        </div>
+      </div>
+      <span className="btn shrink-0 group-hover:brightness-110">Treinar agora →</span>
+    </Link>
   );
 }
