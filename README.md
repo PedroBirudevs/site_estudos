@@ -10,6 +10,15 @@ Site de estudos pessoal: uma aba por matéria, onde você sobe o material da aul
 - **Perguntas**: múltipla escolha (corrigida na hora) e abertas (a IA corrige sua resposta e explica o que faltou). Dá para escolher um assunto para focar.
 - **Contas**: cadastro e login com Supabase Auth. A sessão fica num cookie e continua valendo ao fechar o navegador. Sem login, só a página pública, /entrar e /criar-conta abrem. Cada pessoa só vê as próprias matérias, materiais e resumos (coluna `user_id` + RLS).
 
+## Treino (banco fixo de questões)
+
+- **/app/treino**: provas de 10 questões de A a E, escritas à mão a partir dos slides (sem IA na hora, sem custo).
+- Dá para **riscar** alternativas e marcar **"chutei"** (chute certo conta como "ainda não sabe").
+- Correção na hora com explicação e uma frase **"Entenda que…"** para decorar.
+- Com 7+ acertos sem chute, libera a **verificação**: 10 questões diferentes sobre os mesmos assuntos. Abaixo disso, o **reforço** refaz só o que errou, com outra questão.
+- Progresso e pontos fracos ficam no navegador (localStorage). Cada matéria também tem o resumo.
+- Bancos em `src/lib/treino/bancos/` (hoje: Sistemas Operacionais). Para conferir: `npx tsx src/lib/treino/bancos.check.ts`.
+
 Próximas etapas: simulados a partir de provas antigas, trilha de Python com terminal (Pyodide), modo prova, mapa mental/slides/voz e pontuação.
 
 ## Como configurar

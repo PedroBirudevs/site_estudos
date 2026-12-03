@@ -49,6 +49,22 @@ export default async function Home() {
         </h1>
       </section>
 
+      <Link
+        href="/app/treino"
+        className="card group flex flex-col gap-4 border-azul-principal/40 bg-azul-claro/60 transition hover:border-azul-principal sm:flex-row sm:items-center sm:justify-between sm:p-7"
+      >
+        <div className="flex items-start gap-4">
+          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-azul-principal text-sobre-azul">
+            <Icon name="questoes" className="size-6" />
+          </span>
+          <div>
+            <h2 className="text-xl">Treino de provas</h2>
+            <p className="mt-1 text-sm text-texto-suave">10 questões de A a E, correção na hora, &quot;Entenda que…&quot; e rodada de verificação.</p>
+          </div>
+        </div>
+        <span className="btn shrink-0 group-hover:brightness-110">Treinar agora →</span>
+      </Link>
+
       <section className="grid gap-5 sm:grid-cols-3">
         {stats.map((s) => (
           <div key={s.label} className="card">
