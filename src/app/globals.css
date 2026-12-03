@@ -2,16 +2,20 @@
 
 /* Paleta do BiruStudy. Use só estas cores (via classes bg-azul-principal, text-texto-suave etc.). */
 :root {
-  --azul-principal: #2563eb;
-  --azul-escuro: #1e40af;
-  --azul-claro: #dbeafe;
-  --fundo: #ffffff;
-  --superficie: #f6f9fe;
-  --borda: #e3eaf3;
-  --texto: #111827;
-  --texto-suave: #5b6b7f;
-  --sucesso: #16a34a;
-  --erro: #dc2626;
+  /* Tema escuro (repaginação dez/2026). Use só estas cores. */
+  --azul-principal: #4f8cff;
+  --azul-escuro: #7aa7ff;
+  --azul-claro: #16264a;
+  --fundo: #0a0f1c;
+  --superficie: #111827;
+  --borda: #22304a;
+  --texto: #e7edf7;
+  --texto-suave: #93a3bb;
+  --sucesso: #34d399;
+  --erro: #f87171;
+  --aviso: #fbbf24;
+  --sobre-azul: #ffffff;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -25,12 +29,17 @@
   --color-texto-suave: var(--texto-suave);
   --color-sucesso: var(--sucesso);
   --color-erro: var(--erro);
+  --color-aviso: var(--aviso);
+  --color-sobre-azul: var(--sobre-azul);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --shadow-card: 0 1px 3px color-mix(in srgb, var(--texto) 6%, transparent);
+  --shadow-card: 0 1px 0 color-mix(in srgb, var(--texto) 4%, transparent) inset, 0 8px 24px -12px rgb(0 0 0 / 0.6);
 }
 
 body {
-  background: var(--fundo);
+  background:
+    radial-gradient(1200px 600px at 85% -10%, color-mix(in srgb, var(--azul-principal) 12%, transparent), transparent 60%),
+    var(--fundo);
+  background-attachment: fixed;
   color: var(--texto);
   font-family: var(--font-sans);
 }
@@ -41,16 +50,16 @@ body {
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-azul-principal px-4 py-2.5 text-sm font-medium text-fundo transition hover:bg-azul-escuro disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-azul-principal px-4 py-2.5 text-sm font-medium text-sobre-azul transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-secundario {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-azul-principal bg-fundo px-4 py-2.5 text-sm font-medium text-azul-principal transition hover:bg-azul-claro disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-azul-principal/60 bg-transparent px-4 py-2.5 text-sm font-medium text-azul-principal transition hover:bg-azul-claro disabled:cursor-not-allowed disabled:opacity-50;
   }
   .card {
-    @apply rounded-xl border border-borda bg-fundo p-5 shadow-card;
+    @apply rounded-xl border border-borda bg-superficie p-5 shadow-card;
   }
   .input {
-    @apply w-full rounded-lg border border-borda bg-fundo px-3 py-2.5 text-sm outline-none transition focus:border-azul-principal focus:ring-2 focus:ring-azul-claro;
+    @apply w-full rounded-lg border border-borda bg-fundo px-3 py-2.5 text-texto placeholder:text-texto-suave text-sm outline-none transition focus:border-azul-principal focus:ring-2 focus:ring-azul-claro;
   }
   .skeleton {
     @apply animate-pulse rounded-lg bg-borda;
@@ -91,3 +100,24 @@ body {
 .prose-md table { border-collapse: collapse; margin: 0.75rem 0; display: block; overflow-x: auto; }
 .prose-md th, .prose-md td { border: 1px solid var(--borda); padding: 0.35rem 0.6rem; text-align: left; }
 .prose-md th { background: var(--superficie); }
+
+/* Resumo estático do Treino (HTML em src/lib/treino/bancos) */
+.resumo { line-height: 1.7; font-size: 0.97rem; }
+.resumo h2 { font-size: 1.3rem; margin: 2.25rem 0 0.75rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--borda); color: var(--texto); }
+.resumo h2.parte { margin-top: 3rem; padding: 0.6rem 1rem; border: 1px solid color-mix(in srgb, var(--azul-principal) 45%, transparent); border-radius: 0.6rem; background: var(--azul-claro); color: var(--azul-principal); font-size: 1rem; letter-spacing: 0.02em; }
+.resumo > h2:first-child, .resumo > div:first-child > h2:first-child { margin-top: 0; }
+.resumo h3 { font-size: 1.05rem; margin: 1.5rem 0 0.5rem; color: var(--azul-principal); }
+.resumo p { margin: 0.5rem 0 0.9rem; }
+.resumo ul, .resumo ol { margin: 0.4rem 0 1rem; padding-left: 1.4rem; }
+.resumo ul { list-style: disc; }
+.resumo ol { list-style: decimal; }
+.resumo li { margin: 0.25rem 0; }
+.resumo b, .resumo strong { color: var(--texto); font-weight: 600; }
+.resumo table { width: 100%; border-collapse: collapse; margin: 0.75rem 0 1.25rem; font-size: 0.9rem; display: block; overflow-x: auto; }
+.resumo th { background: var(--fundo); text-align: left; font-weight: 600; }
+.resumo th, .resumo td { border: 1px solid var(--borda); padding: 0.5rem 0.7rem; vertical-align: top; }
+.resumo code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; background: var(--fundo); border: 1px solid var(--borda); border-radius: 0.3rem; padding: 0 0.3rem; }
+.resumo pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; background: var(--fundo); border: 1px solid var(--borda); border-radius: 0.6rem; padding: 0.9rem 1rem; overflow-x: auto; margin: 0.75rem 0 1.25rem; line-height: 1.55; }
+.resumo .box { border-left: 4px solid var(--aviso); background: color-mix(in srgb, var(--aviso) 10%, transparent); padding: 0.7rem 1rem; border-radius: 0.4rem; margin: 0.9rem 0 1.2rem; }
+
+kbd { font-family: ui-monospace, monospace; font-size: 0.75em; border: 1px solid var(--borda); border-bottom-width: 2px; border-radius: 0.3rem; padding: 0 0.3rem; color: var(--texto); }

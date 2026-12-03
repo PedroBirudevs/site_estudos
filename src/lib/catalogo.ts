@@ -1,7 +1,7 @@
 import "server-only";
 import { sessao } from "./supabase";
 
-// Catálogo de cursos (supabase/cursos.sql): leitura para qualquer pessoa logada.
+// Catálogo de cursos (supabase/cursos.sql).
 
 export type Curso = { id: string; nome: string; slug: string; ativo: boolean };
 export type MateriaCatalogo = {

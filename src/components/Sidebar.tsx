@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { sair } from "@/lib/auth";
 import { Icon } from "./Icon";
 
 // Usa /public/logo.png; se o arquivo não existir, mostra o capelo.
@@ -35,7 +34,7 @@ export function Sidebar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  function item(href: string, label: string, icon: "inicio" | "capelo" | "pasta") {
+  function item(href: string, label: string, icon: "inicio" | "capelo" | "pasta" | "questoes") {
     // "Meu curso" também fica ativo dentro das matérias do catálogo.
     const active =
       href === "/app"
@@ -71,7 +70,7 @@ export function Sidebar() {
         </button>
       </header>
 
-      {open && <div className="fixed inset-0 z-40 bg-texto/30 lg:hidden" onClick={() => setOpen(false)} />}
+      {open && <div className="fixed inset-0 z-40 bg-black/60 lg:hidden" onClick={() => setOpen(false)} />}
 
       <aside
         className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-borda bg-fundo px-4 py-6 transition-transform lg:translate-x-0 ${
@@ -91,16 +90,11 @@ export function Sidebar() {
 
         <nav className="mt-10 flex-1 space-y-1 overflow-y-auto">
           {item("/app", "Início", "inicio")}
+          {item("/app/treino", "Treino", "questoes")}
           {item("/app/curso", "Meu curso", "capelo")}
           {item("/app/materiais", "Materiais", "pasta")}
         </nav>
 
-        <form action={sair} className="border-t border-borda pt-4">
-          <button className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-texto-suave transition hover:bg-superficie hover:text-texto">
-            <Icon name="sair" className="size-5 shrink-0" />
-            Sair
-          </button>
-        </form>
       </aside>
     </>
   );

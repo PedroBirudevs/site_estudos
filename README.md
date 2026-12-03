@@ -8,19 +8,27 @@ Site de estudos pessoal: uma aba por matéria, onde você sobe o material da aul
 - **Materiais**: subir PDFs, fotos (PNG/JPG/WEBP) e textos (.txt/.md), até 20 MB cada. Slides do PowerPoint: exporte como PDF.
 - **Resumo**: a IA lê todos os materiais da matéria e escreve um resumo por tópico, indicando de qual arquivo veio cada parte. Fica salvo.
 - **Perguntas**: múltipla escolha (corrigida na hora) e abertas (a IA corrige sua resposta e explica o que faltou). Dá para escolher um assunto para focar.
-- **Contas**: cadastro e login com Supabase Auth. A sessão fica num cookie e continua valendo ao fechar o navegador. Sem login, só a página pública, /entrar e /criar-conta abrem. Cada pessoa só vê as próprias matérias, materiais e resumos (coluna `user_id` + RLS).
+- **Sem login**: o site é de uso pessoal e abre direto no app. Tudo é salvo no nome do dono (`DONO_USER_ID`, ou a conta mais antiga do Supabase), usando a service role só no servidor. Quem tiver o link consegue usar, então não divulgue o endereço.
+
+## Treino (banco fixo de questões)
+
+- **/app/treino**: provas de 10 questões de A a E, escritas à mão a partir dos slides (sem IA na hora, sem custo).
+- Dá para **riscar** alternativas e marcar **"chutei"** (chute certo conta como "ainda não sabe").
+- Correção na hora com explicação e uma frase **"Entenda que…"** para decorar.
+- Com 7+ acertos sem chute, libera a **verificação**: 10 questões diferentes sobre os mesmos assuntos. Abaixo disso, o **reforço** refaz só o que errou, com outra questão.
+- Progresso e pontos fracos ficam no navegador (localStorage). Cada matéria também tem o resumo.
+- Bancos em `src/lib/treino/bancos/` (hoje: Sistemas Operacionais). Para conferir: `npx tsx src/lib/treino/bancos.check.ts`.
 
 Próximas etapas: simulados a partir de provas antigas, trilha de Python com terminal (Pyodide), modo prova, mapa mental/slides/voz e pontuação.
 
 ## Como configurar
 
-1. **Supabase** (grátis): crie um projeto em supabase.com. Em *SQL Editor*, cole e rode `supabase/schema.sql` (tabelas e bucket privado `materiais`) e depois `supabase/auth.sql` (tabela `perfis`, dono de cada matéria e RLS). Por fim, rode `supabase/cursos.sql` (cursos, grade de Ciência da Computação, tópicos do 2º período e matrículas). Se já houver matérias cadastradas, crie sua conta no site antes e troque `SEU-EMAIL-AQUI` no `auth.sql` pelo e-mail dela: o que já existe passa a ser seu.
-   Em *Authentication > Sign In / Providers > Email*, desligue **Confirm email** por enquanto.
+1. **Supabase** (grátis): crie um projeto em supabase.com. Em *SQL Editor*, cole e rode `supabase/schema.sql` (tabelas e bucket privado `materiais`) e depois `supabase/auth.sql` (tabela `perfis`, dono de cada matéria e RLS). Por fim, rode `supabase/cursos.sql` (cursos, grade de Ciência da Computação, tópicos do 2º período e matrículas). Se ainda não tiver nenhuma conta, crie uma em *Authentication > Users > Add user*: é nela que o site guarda tudo.
 2. **Chave do Gemini**: crie em aistudio.google.com/apikey.
 3. Copie `.env.example` para `.env.local` e preencha:
    - `GEMINI_API_KEY`
    - `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` (Supabase > Project Settings > API; use a *service_role*, que fica só no servidor e só é usada para os arquivos do Storage)
-   - `SUPABASE_ANON_KEY`: a chave pública (*anon* ou *publishable*), usada só no login
+   - `DONO_USER_ID` (opcional): o id da sua conta em *Authentication > Users*. Sem ele, o site usa a conta mais antiga.
 4. Rodar local:
    ```bash
    npm install
